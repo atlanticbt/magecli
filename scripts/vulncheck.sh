@@ -27,7 +27,8 @@ found=$(jq -r 'select(.finding != null) | .finding | select(.trace[0].function !
 
 ignored=""
 if [ -f .govulncheck-ignore ]; then
-    ignored=$(grep -vE '^[[:space:]]*(#|$)' .govulncheck-ignore | sort -u)
+    # grep exits 1 when the file holds only comments; that is not an error.
+    ignored=$({ grep -vE '^[[:space:]]*(#|$)' .govulncheck-ignore || true; } | sort -u)
 fi
 
 unexpected=$(comm -23 <(printf '%s' "$found") <(printf '%s' "$ignored"))
